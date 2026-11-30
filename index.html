@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="hu">
 <head>
+<meta charset="utf-8">
 <link rel="stylesheet" href="/cookie-consent.css?v=20260925-4">
 <script src="/cookie-consent.js?v=20261029-1" defer></script>
-<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Magyar gyerekdalok és mondókák gyerekeknek | Mazsola Klub</title>
 <meta name="description" content="278 videó, gyerekdalok, mondókák, népdal-feldolgozások és saját játékok a Mazsola Klubban. Szülőknek, óvodáknak és bölcsődéknek, témák szerint böngészhetően.">
@@ -25,10 +25,10 @@
 <meta property="og:url" content="https://mazsolaklub.com/">
 <meta property="og:image" content="https://mazsolaklub.com/assets/hero-december-2026-poster.webp">
 <meta property="og:image:secure_url" content="https://mazsolaklub.com/assets/hero-december-2026-poster.webp">
-<meta property="og:image:type" content="image/png">
+<meta property="og:image:type" content="image/webp">
 <meta property="og:image:width" content="1672">
 <meta property="og:image:height" content="941">
-<meta property="og:image:alt" content="Mazsola Klub őszi mesevilág gyerekdalokhoz">
+<meta property="og:image:alt" content="Mazsola Klub téli, karácsonyi mesevilág gyerekdalokhoz">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Magyar gyerekdalok és mondókák | Mazsola Klub">
 <meta name="twitter:description" content="278 videó, gyerekdalok, mondókák, népdal-feldolgozások és saját játékok egy helyen.">
@@ -254,7 +254,15 @@
   const video=document.querySelector('.hero-cover-video');
   if(!video||matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData))return;
   try{
-    const parts=await Promise.all(Array.from({length:6},(_,i)=>fetch('/assets/hero-december-2026.part'+i+'.bin').then(r=>{if(!r.ok)throw Error('cover');return r.arrayBuffer()})));
+    const partUrls = [
+      '/assets/hero-december-2026.part0.bin',
+      '/assets/hero-december-2026.part1.bin',
+      '/assets/hero-december-2026.part2.bin',
+      '/assets/hero-december-2026.part3.bin',
+      '/assets/hero-december-2026.part4.bin',
+      '/assets/hero-december-2026.part5.bin'
+    ];
+    const parts=await Promise.all(partUrls.map(url=>fetch(url).then(r=>{if(!r.ok)throw Error('cover');return r.arrayBuffer()})));
     if(parts.reduce((n,p)=>n+p.byteLength,0)!==3553468)throw Error('cover size');
     const url=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));
     video.src=url;
