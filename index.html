@@ -26,8 +26,8 @@
 <meta property="og:image" content="https://mazsolaklub.com/assets/hero-december-2026-poster.webp">
 <meta property="og:image:secure_url" content="https://mazsolaklub.com/assets/hero-december-2026-poster.webp">
 <meta property="og:image:type" content="image/webp">
-<meta property="og:image:width" content="1672">
-<meta property="og:image:height" content="941">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="540">
 <meta property="og:image:alt" content="Mazsola Klub téli, karácsonyi mesevilág gyerekdalokhoz">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Magyar gyerekdalok és mondókák | Mazsola Klub">
@@ -106,7 +106,7 @@
 .home-page .winter-spotlight .halloween-game-button{background:linear-gradient(180deg,#ffe9ad,#ffc970)!important;border-color:#ffe4a3!important;color:#58243a!important;box-shadow:0 5px 0 #a66c32!important}
 .home-page .winter-spotlight .halloween-catalog-link{color:#eef7ff}
 </style>
-<link rel="preload" as="image" href="/assets/hero-december-2026-poster.webp">
+<link rel="preload" as="image" href="/assets/hero-december-2026-poster.webp" fetchpriority="high">
 </head>
 <body class="home-page"><a class="skip" href="#dalok">Ugrás a dalokhoz</a>
 <div class="winter-snow" aria-hidden="true"></div>
@@ -208,7 +208,7 @@
 <details><summary>Milyen korosztálynak szól a Mazsola Klub?</summary><p>Elsősorban bölcsődés, óvodás és kisiskolás gyerekeknek készítünk tartalmakat. A dalok hangulata és témája eltérő, ezért a katalógusban érdemes témák szerint böngészni.</p></details>
 <details><summary>Találok dalokat óvodai vagy bölcsődei témákhoz?</summary><p>Igen. Évszakok, ünnepek, mondókák, állatok, járművek és játékos tanulás szerint is lehet válogatni. Külön oldalt is készítettünk óvodapedagógusoknak és kisgyermeknevelőknek.</p></details>
 <details><summary>Hol hallgathatók a dalok?</summary><p>A dalok a Mazsola Klub YouTube-csatornáján érhetők el. A weboldalon a katalógusból közvetlenül elindíthatók a videók.</p></details>
-<details><summary>A Mazsola Klubnak saját játékai is vannak?</summary><p>Igen. Igen! Négy saját játékunk van: Szinti, Mosó, Halloween és Hógolyócsata. Mindegyikhez külön bemutatóoldal tartozik, és weben is játszhatók.</p></details>
+<details><summary>A Mazsola Klubnak saját játékai is vannak?</summary><p>Igen! Négy saját játékunk van: Szinti, Mosó, Halloween és Hógolyócsata. Mindegyikhez külön bemutatóoldal tartozik, és weben is játszhatók.</p></details>
 <details><summary>Kik készítik a Mazsola Klub dalait?</summary><p>A Mazsola Klub egy független, magyar családi kreatív projekt, amelyet Zsófi és Balázs hozott létre. A dalok, a feldolgozások és a videók közös alkotói munkánk eredményei, amelyek elkészítéséhez modern digitális és AI-eszközöket is használunk.</p></details>
 <details><summary>Saját készítésűek a dalok és a videók?</summary><p>Saját dalokat írunk, emellett ismert magyar népdalokat és mondókákat is feldolgozunk. Mi találjuk ki a témákat, írjuk a saját dalszövegeinket és tervezzük meg a videók világát. A megvalósításhoz digitális és mesterségesintelligencia-alapú eszközöket is használunk.</p></details>
 <details><summary>Szponzoráltak a Mazsola Klub tartalmai?</summary><p>Nem. A Mazsola Klub jelenlegi dalai, videói és játékai nem szponzorált tartalmak. Független alkotókként, saját ötleteinkből és érdeklődésünkből készítjük őket.</p></details>
@@ -253,6 +253,8 @@
 (async function(){
   const video=document.querySelector('.hero-cover-video');
   if(!video||matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData))return;
+  // Prioritize the poster and page resources before downloading the decorative video.
+  if(document.readyState!=='complete')await new Promise(resolve=>window.addEventListener('load',resolve,{once:true}));
   try{
     const partUrls = [
       '/assets/hero-december-2026.part0.bin',
