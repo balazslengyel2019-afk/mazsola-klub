@@ -4,7 +4,9 @@ const chips=[...document.querySelectorAll('.filter-chip')];
 let songs=[],filtered=[],limit=12,activeFilter='all';
 const normalize=s=>s.toLocaleLowerCase('hu').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const cleanTitle=s=>s.replace(/\s+/g,' ').trim();
+const christmasIds=new Set(["6GKHfWzkHmo","9cezf3lo3CA","e8GWKgByhDU","xKZPJa-ozfY","bneKxrVVjNw","Wa4vfIpHbyo","nhhTTaJsfZE","nbKYgYnKO_I","SQKeZQ0s-Ec","u6R_KukOpL0","ce7_1pDsSb8","x9Wg3gcfigM","FQnVXQMNisc","wKckGhxzS-c","Aghfb1uSIZQ","0r2Qvp2x-go","U9NoZFRpBdo"]);
 const categories={
+  karacsony:[],
   jarmuvek:['jarmu','vonat','mozdony','busz','auto','traktor','tuzolto','rendor','markolo','kotro','daru','uthenger','teherauto','terepjaro','mento','repulo','hajo','tengeralattjaro','motor','kukas','utcasepro','munkagep','kamion','taxi','villamos','metro','bicikli','kerekpar'],
   allatok:['allat','kutya','kutyus','cica','macska','nyuszi','nyul','barany','kecske','tehen','malac','tyuk','kacsa','liba','beka','suni','mokus','medve','macko','roka','bagoly','madar','csiga','pillango','szunyog','tucsok','dino','dinoszaurusz','allatkert','pingvin','oroszlan','elefant','zebra','majom','halacska'],
   nepdalok:['nepdal','nepi','folklor','hopp juliska','nagyabony','baranykam','nyulacska','boszorka','felpenzzel','tucsok','rozsa, rozsa','sej,'],
@@ -16,13 +18,13 @@ const categories={
 const popularPicks=[
   {id:'YUM_wsp4-Qo',title:'Terepjáró, Terepjáró!',note:'Járműves kaland'},
   {id:'c4FL3mhotPA',title:'Óvodába megyek',note:'Ovis kedvenc'},
-  {id:'8TN_mN7QkFQ',title:'Télapó itt van',note:'Mikulásos dal'},
-  {id:'5rtHbfHf5CM',title:'Halló, Télapó!',note:'Ünnepi újdonság'},
+  {id:'6GKHfWzkHmo',title:'Mennyből az angyal',note:'Karácsonyi ének'},
+  {id:'SQKeZQ0s-Ec',title:'Karácsonyfa-díszítés',note:'Ünnepi készülődés'},
   {id:'M5NH4aO1K2c',title:'Rózsa, rózsa, bazsarózsa',note:'Népdal ihlette dal'},
   {id:'HoQ5kOMbuq4',title:'Kis Mackó Kalandja',note:'Állatos kaland'}
 ];
 function play(song){if(typeof window.gtag==='function')window.gtag('event','catalog_song_play',{song_id:song.id,song_title:cleanTitle(song.title)});const label=cleanTitle(song.title);document.querySelector('#player-title').textContent=label;document.querySelector('#youtube-fallback').href='https://www.youtube.com/watch?v='+song.id;const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+song.id;frame.title=label;frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';mount.replaceChildren(frame);dialog.showModal();}
-function matchesCategory(song,key){if(key==='all')return true;const t=normalize(song.title);return (categories[key]||[]).some(word=>t.includes(word));}
+function matchesCategory(song,key){if(key==='all')return true;if(key==='karacsony')return christmasIds.has(song.id);const t=normalize(song.title);return (categories[key]||[]).some(word=>t.includes(word));}
 function makeThumb(song){const thumb=document.createElement('div');thumb.className='thumb';const img=document.createElement('img');img.src=song.thumbnail;img.alt='';img.width=720;img.height=405;img.loading='lazy';img.addEventListener('error',()=>{img.onerror=null;img.src='/assets/logo.png'},{once:true});const badge=document.createElement('span');badge.className='small-play';badge.textContent='▶';badge.setAttribute('aria-hidden','true');thumb.append(img,badge);return thumb;}
 function renderPopular(){if(!popularGrid)return;popularGrid.replaceChildren();for(const pick of popularPicks){const song=songs.find(s=>s.id===pick.id);if(!song)continue;const card=document.createElement('button');card.type='button';card.className='popular-card';card.setAttribute('aria-label','Lejátszás: '+pick.title);const info=document.createElement('div');info.className='popular-info';const note=document.createElement('span');note.textContent=pick.note;const title=document.createElement('h4');title.textContent=pick.title;info.append(note,title);card.append(makeThumb(song),info);card.addEventListener('click',()=>play(song));popularGrid.append(card);}}
 function render(){catalog.replaceChildren();for(const song of filtered.slice(0,limit)){const card=document.createElement('button');card.type='button';card.className='song-card';card.setAttribute('aria-label','Lejátszás: '+cleanTitle(song.title));const info=document.createElement('div');info.className='song-info';const duration=document.createElement('span');duration.className='tag blue';duration.textContent=song.duration||'GYEREKDAL';const title=document.createElement('h3');title.textContent=cleanTitle(song.title);info.append(duration,title);card.append(makeThumb(song),info);card.addEventListener('click',()=>play(song));catalog.append(card)}const narrowed=search.value.trim()||activeFilter!=='all';count.textContent=narrowed?filtered.length+' találat · '+songs.length+' dalból':songs.length+' dal a katalógusban';more.hidden=filtered.length<=limit;catalogEmpty.hidden=filtered.length!==0;}
@@ -55,7 +57,7 @@ fetch('songs.json?v=20261110-3').then(r=>{if(!r.ok)throw Error('catalog');return
   const mobileOrReduced=window.matchMedia('(max-width: 768px)').matches
     ||window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ||(navigator.connection&&navigator.connection.saveData);
-  const bannerPoster=mobileOrReduced?'assets/hero-november-2026-poster.webp':'assets/cover.png';
+  const bannerPoster=mobileOrReduced?'assets/hero-december-2026-poster.webp':'assets/cover.png';
   section.innerHTML='<video muted loop playsinline preload="none" poster="'+bannerPoster+'" aria-hidden="true"><source src="/assets/video%201.mp4" type="video/mp4"></video><div class="video-banner__content"><p class="video-banner__eyebrow">MAZSOLA KLUB</p><h2><strong id="video-count-banner">279</strong> videó egy helyen.</h2><p class="video-banner__lead">Járművek, állatok, népdalok, évszakok és zenés kalandok a Mazsola Klubban.</p></div>';
   about.before(section);
   const video=section.querySelector('video');
