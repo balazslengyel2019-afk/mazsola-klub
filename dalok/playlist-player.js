@@ -11,7 +11,11 @@
  panel.innerHTML='<div class="mz-playlist-toolbar"><strong>A válogatás dalai</strong><span class="mz-playlist-position" aria-live="polite"></span><button type="button" data-prev disabled>‹ Előző</button><button type="button" data-next disabled>Következő ›</button></div><p class="mz-playlist-status">A dalok listájának betöltése…</p><ol class="mz-playlist-items"></ol>';
  frame.after(panel);
  const status=panel.querySelector('.mz-playlist-status'),items=panel.querySelector('.mz-playlist-items'),position=panel.querySelector('.mz-playlist-position'),prev=panel.querySelector('[data-prev]'),next=panel.querySelector('[data-next]');
- let player, ids=[],catalog=new Map(), rendered='', selected=-1, ready=false;
+ let player, ids=[],catalog=new Map(), rendered='', selected=-1, ready=false, pendingId=null, pendingTimer=null;
+ const jumpMessage=document.createElement('p');jumpMessage.className='mz-playlist-status';jumpMessage.setAttribute('role','status');jumpMessage.hidden=true;panel.insertBefore(jumpMessage,items);
+ const message=text=>{jumpMessage.textContent=text;jumpMessage.hidden=!text;};
+ const resolvePending=()=>{if(!pendingId||!ready||!ids.length)return;const index=ids.indexOf(pendingId);if(index<0){pendingId=null;clearTimeout(pendingTimer);message('Ez a dal jelenleg nem szerepel a YouTube-válogatásban. Válasszatok egy másik dalt a listából.');return;}pendingId=null;clearTimeout(pendingTimer);try{player.playVideoAt(index);message('');}catch(e){message('A dal most nem indítható. Próbáljátok meg újra.');}};
+ document.addEventListener('click',e=>{const link=e.target.closest('a[data-playlist-video]');if(!link)return;e.preventDefault();pendingId=link.dataset.playlistVideo;document.querySelector('#playlist')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});message('A kiválasztott dal betöltése…');clearTimeout(pendingTimer);pendingTimer=setTimeout(()=>{if(pendingId){pendingId=null;message('A lejátszási lista még nem érhető el. Indítsátok el a lejátszót, majd válasszátok ki újra a dalt.');}},15000);if(ready)sync();});
  const clean=s=>s.split('|')[0].trim();
  const sync=()=>{
    if(!ready)return;
@@ -28,7 +32,7 @@
      });}
      const index=player.getPlaylistIndex();
      if(index!==selected){selected=index;for(const btn of items.querySelectorAll('button')){if(Number(btn.dataset.index)===index)btn.setAttribute('aria-current','true');else btn.removeAttribute('aria-current');}}
-     position.textContent=(index>=0?(index+1)+' / ':'')+ids.length+' videó';status.hidden=true;prev.disabled=index<=0;next.disabled=index>=ids.length-1;
+     position.textContent=(index>=0?(index+1)+' / ':'')+ids.length+' videó';status.hidden=true;prev.disabled=index<=0;next.disabled=index>=ids.length-1;resolvePending();
    }catch(e){}
  };
  prev.addEventListener('click',()=>{if(ready)player.previousVideo()});
@@ -42,4 +46,5 @@
    if(!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')){const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';script.async=true;script.onerror=fallback;document.head.append(script);}
  }
  setTimeout(()=>{sync();fallback()},8000);
+ const retry=setInterval(()=>{if(ready)sync();},1000);setTimeout(()=>clearInterval(retry),30000);
 })();
