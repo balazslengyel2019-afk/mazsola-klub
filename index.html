@@ -125,6 +125,38 @@
 @media(max-width:800px){.home-page .winter-spotlight .halloween-carousel{--carousel-visible:2;--carousel-gap:12px}}
 @media(max-width:520px){.home-page .winter-spotlight .halloween-carousel{--carousel-visible:1}}
 @media(prefers-reduced-motion:reduce){.home-page .winter-spotlight::after{transform:none}}
+
+/* Clean Christmas cards: no clipped shadows or movement outside the slider. */
+.home-page .winter-spotlight .halloween-carousel .halloween-song-card{
+  box-shadow:none;
+  background:rgba(255,244,215,.12);
+  border:1px solid rgba(255,237,192,.35);
+  border-radius:20px;
+  transform:none;
+  transition:background .2s ease,border-color .2s ease;
+}
+.home-page .winter-spotlight .halloween-carousel .halloween-song-card:hover,
+.home-page .winter-spotlight .halloween-carousel .halloween-song-card:focus-visible{
+  box-shadow:none;
+  transform:none;
+  background:rgba(255,244,215,.20);
+  border-color:#ffe8b0;
+}
+.home-page .winter-spotlight .halloween-carousel .halloween-song-card:focus-visible{
+  outline:2px solid #fff3d4;outline-offset:-3px;
+}
+.home-page .winter-spotlight .halloween-carousel .halloween-song-card .thumb{
+  border-radius:19px 19px 0 0;
+}
+.home-page .winter-spotlight .halloween-carousel .halloween-song-card .thumb img{
+  transform:none;
+}
+.home-page .winter-spotlight .halloween-carousel .halloween-song-card .halloween-play{
+  transition:background .2s ease,color .2s ease;
+}
+.home-page .winter-spotlight .halloween-carousel .halloween-song-card:hover .halloween-play{
+  background:#ffe0a0;color:#65400c;
+}
 </style>
 <link rel="preload" as="image" href="/assets/hero-december-2026-poster.webp" fetchpriority="high">
 </head>
