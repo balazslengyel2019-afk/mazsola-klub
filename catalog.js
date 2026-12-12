@@ -16,12 +16,36 @@ const categories={
   tanulos:['tanul','szamol','abc','abece','szin','forma','nyelvtoro','beszedfejleszto','ismeretterjeszto','biztonsag','ora','napok','honap','fogmos','takaritos','pakolas','kresz','kozlekedes','bolygo','meteor','csillag','termeszet','ovoda','ovis']
 };
 const popularPicks=[
-  {id:'YUM_wsp4-Qo',title:'Terepjáró, Terepjáró!',note:'Járműves kaland'},
-  {id:'c4FL3mhotPA',title:'Óvodába megyek',note:'Ovis kedvenc'},
-  {id:'6GKHfWzkHmo',title:'Mennyből az angyal',note:'Karácsonyi ének'},
-  {id:'SQKeZQ0s-Ec',title:'Karácsonyfa-díszítés',note:'Ünnepi készülődés'},
-  {id:'M5NH4aO1K2c',title:'Rózsa, rózsa, bazsarózsa',note:'Népdal ihlette dal'},
-  {id:'HoQ5kOMbuq4',title:'Kis Mackó Kalandja',note:'Állatos kaland'}
+  {
+    "id": "dwIQueh3Vk8",
+    "title": "Száz liba egy sorba",
+    "note": "Számolós gyerekdal"
+  },
+  {
+    "id": "xdjoM7fLRZ0",
+    "title": "Rendőrautó, rendőrautó",
+    "note": "Járműves gyerekdal"
+  },
+  {
+    "id": "bKU0Gl9JMyQ",
+    "title": "Tökfaragó dal",
+    "note": "Halloweeni gyerekdal"
+  },
+  {
+    "id": "bneKxrVVjNw",
+    "title": "Ó, szép fenyő",
+    "note": "Karácsonyi ének"
+  },
+  {
+    "id": "RfTxTsWQm8Y",
+    "title": "Indul a busz",
+    "note": "Buszos gyerekdal"
+  },
+  {
+    "id": "Wa4vfIpHbyo",
+    "title": "Betlehem",
+    "note": "Karácsonyi ének"
+  }
 ];
 function play(song){if(typeof window.gtag==='function')window.gtag('event','catalog_song_play',{song_id:song.id,song_title:cleanTitle(song.title)});const label=cleanTitle(song.title);document.querySelector('#player-title').textContent=label;document.querySelector('#youtube-fallback').href='https://www.youtube.com/watch?v='+song.id;const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+song.id;frame.title=label;frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';mount.replaceChildren(frame);dialog.showModal();}
 function matchesCategory(song,key){if(key==='all')return true;if(key==='karacsony')return christmasIds.has(song.id);const t=normalize(song.title);return (categories[key]||[]).some(word=>t.includes(word));}
@@ -30,11 +54,31 @@ function renderPopular(){if(!popularGrid)return;popularGrid.replaceChildren();fo
 function render(){catalog.replaceChildren();for(const song of filtered.slice(0,limit)){const card=document.createElement('button');card.type='button';card.className='song-card';card.setAttribute('aria-label','Lejátszás: '+cleanTitle(song.title));const info=document.createElement('div');info.className='song-info';const duration=document.createElement('span');duration.className='tag blue';duration.textContent=song.duration||'GYEREKDAL';const title=document.createElement('h3');title.textContent=cleanTitle(song.title);info.append(duration,title);card.append(makeThumb(song),info);card.addEventListener('click',()=>play(song));catalog.append(card)}const narrowed=search.value.trim()||activeFilter!=='all';count.textContent=narrowed?filtered.length+' találat · '+songs.length+' dalból':songs.length+' dal a katalógusban';more.hidden=filtered.length<=limit;catalogEmpty.hidden=filtered.length!==0;}
 function applyFilters(reset=true){const q=normalize(search.value.trim());filtered=songs.filter(song=>(!q||normalize(song.title).includes(q))&&matchesCategory(song,activeFilter));if(reset)limit=12;render();}
 function updateChipState(){for(const chip of chips)chip.setAttribute('aria-pressed',String(chip.dataset.filter===activeFilter));}
-function setFilter(key,scroll=false){activeFilter=key;updateChipState();applyFilters(true);if(scroll)document.querySelector('.filter-wrap')?.scrollIntoView({behavior:'smooth',block:'start'});}
+function setFilter(key,scroll=false){activeFilter=key;updateChipState();applyFilters(true);if(scroll)scrollHome('dal-katalogus');}
 search.addEventListener('input',()=>applyFilters(true));
 for(const chip of chips)chip.addEventListener('click',()=>setFilter(chip.dataset.filter,false));
 for(const button of document.querySelectorAll('[data-quick-filter]'))button.addEventListener('click',()=>{search.value='';setFilter(button.dataset.quickFilter,true)});
-for(const button of document.querySelectorAll('[data-quick-query]'))button.addEventListener('click',()=>{activeFilter='all';updateChipState();search.value=button.dataset.quickQuery;applyFilters(true);document.querySelector('.filter-wrap')?.scrollIntoView({behavior:'smooth',block:'start'});});
+for(const button of document.querySelectorAll('[data-quick-query]'))button.addEventListener('click',()=>{activeFilter='all';updateChipState();search.value=button.dataset.quickQuery;applyFilters(true);scrollHome('dal-katalogus');});
+
+// Navigate to the section's beginning, below the actual sticky header.
+const header=document.querySelector('.site-header');
+const homeSections=new Set(['dalok','dal-katalogus','jatekok','tamogatas','rolunk']);
+const headerOffset=()=>Math.ceil(header?.getBoundingClientRect().height||0)+16;
+const updateOffset=()=>document.documentElement.style.setProperty('--home-header-offset',headerOffset()+'px');
+updateOffset();
+if(header&&'ResizeObserver' in window)new ResizeObserver(updateOffset).observe(header);
+window.addEventListener('resize',updateOffset,{passive:true});
+let catalogLoaded=false, pendingAnchor=null, initialAnchorCancelled=false;
+const scrollHome=(id,smooth=true)=>{const target=document.getElementById(id);if(!target)return;const y=Math.max(0,window.scrollY+target.getBoundingClientRect().top-headerOffset());window.scrollTo({top:y,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});};
+const locationAnchor=()=>{const id=location.hash.slice(1);return id==='dalok'&&(new URLSearchParams(location.search).has('tema')||new URLSearchParams(location.search).has('kereses'))?'dal-katalogus':id;};
+const scheduleAnchor=(id,smooth=false)=>{requestAnimationFrame(()=>requestAnimationFrame(()=>scrollHome(id,smooth)));};
+const syncURLFilters=()=>{const p=new URLSearchParams(location.search),key=p.get('tema');activeFilter=key&&Object.hasOwn(categories,key)?key:'all';search.value=p.get('kereses')||'';updateChipState();if(catalogLoaded)applyFilters(true);};
+const cancelPending=()=>{pendingAnchor=null;initialAnchorCancelled=true;};
+for(const event of ['wheel','touchstart','pointerdown','keydown'])window.addEventListener(event,cancelPending,{passive:true});
+document.addEventListener('click',e=>{const link=e.target.closest('a[href]');if(!link||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||link.target==='_blank'||link.classList.contains('skip'))return;const u=new URL(link.href,location.href);if(u.origin!==location.origin||u.pathname!==location.pathname)return;const id=u.hash.slice(1);if(!homeSections.has(id))return;e.preventDefault();const filterLink=u.searchParams.has('tema')||u.searchParams.has('kereses');const destination=filterLink&&id==='dalok'?'dal-katalogus':id;let next=new URL(location.href);if(filterLink){next.searchParams.delete('tema');next.searchParams.delete('kereses');for(const key of ['tema','kereses'])if(u.searchParams.has(key))next.searchParams.set(key,u.searchParams.get(key));}next.hash=destination;if(next.href!==location.href)history.pushState(null,'',next);if(filterLink)syncURLFilters();pendingAnchor=catalogLoaded?null:destination;scheduleAnchor(destination,true);});
+window.addEventListener('popstate',()=>{syncURLFilters();const id=locationAnchor();if(homeSections.has(id)){pendingAnchor=catalogLoaded?null:id;scheduleAnchor(id);}});
+const settleInitialAnchor=()=>{catalogLoaded=true;const id=pendingAnchor||(!initialAnchorCancelled?locationAnchor():'');pendingAnchor=null;if(homeSections.has(id)){scheduleAnchor(id);if(document.fonts?.ready)document.fonts.ready.then(()=>{if(!initialAnchorCancelled&&locationAnchor()===id)scheduleAnchor(id);});}};
+
 const initialParams=new URLSearchParams(location.search);
 const initialTheme=initialParams.get('tema');
 const initialQuery=initialParams.get('kereses');
@@ -43,7 +87,7 @@ if(initialQuery)search.value=initialQuery;
 updateChipState();
 more.addEventListener('click',()=>{limit+=12;render()});document.querySelector('#close-player').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>mount.replaceChildren());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
 catalogEmpty.textContent='Nincs ilyen találat. Próbálj másik szót vagy témát!';
-fetch('songs.json?v=20261110-3').then(r=>{if(!r.ok)throw Error('catalog');return r.json()}).then(data=>{songs=data;const bannerCount=document.querySelector('#video-count-banner');if(bannerCount)bannerCount.textContent=songs.length;const trustCount=document.querySelector('#trust-video-count');if(trustCount)trustCount.textContent=songs.length;renderPopular();applyFilters(false)}).catch(()=>{count.textContent='';catalogError.innerHTML='A dalok listája most nem tölthető be. <a href="https://www.youtube.com/@mazsola-klub/videos" target="_blank" rel="noopener">Nézzétek meg a csatornán ↗</a>';catalogError.hidden=false;search.disabled=true;for(const chip of chips)chip.disabled=true});
+fetch('songs.json?v=20261110-3').then(r=>{if(!r.ok)throw Error('catalog');return r.json()}).then(data=>{songs=data;const bannerCount=document.querySelector('#video-count-banner');if(bannerCount)bannerCount.textContent=songs.length;const trustCount=document.querySelector('#trust-video-count');if(trustCount)trustCount.textContent=songs.length;renderPopular();applyFilters(false);settleInitialAnchor()}).catch(()=>{count.textContent='';catalogError.innerHTML='A dalok listája most nem tölthető be. <a href="https://www.youtube.com/@mazsola-klub/videos" target="_blank" rel="noopener">Nézzétek meg a csatornán ↗</a>';catalogError.hidden=false;search.disabled=true;for(const chip of chips)chip.disabled=true;settleInitialAnchor()});
 
 (function insertVideoBanner(){
   if(!document.querySelector('link[href*="video-banner.css"]')){
