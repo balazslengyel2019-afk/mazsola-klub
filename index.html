@@ -109,6 +109,22 @@
 .home-page .winter-spotlight .halloween-carousel__arrow{background:#fff1c8;border-color:#f1d78d;color:#65400c}
 .home-page .winter-spotlight .halloween-game-button{background:linear-gradient(180deg,#ffe9ad,#ffc970)!important;border-color:#ffe4a3!important;color:#65400c!important;box-shadow:0 5px 0 #a66c32!important}
 .home-page .winter-spotlight .halloween-catalog-link{color:#fff7e2}
+
+/* Christmas feature: five-up carousel and scroll-driven depth. */
+.home-page .winter-spotlight{position:relative;overflow:hidden;background:linear-gradient(125deg,#674015 0%,#a56b20 42%,#b88430 70%,#704413 100%)}
+.home-page .winter-spotlight::after{content:"";position:absolute;inset:-110px 0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 9% 12%,rgba(255,222,141,.30),transparent 42%),radial-gradient(ellipse at 88% 90%,rgba(255,194,88,.19),transparent 48%),linear-gradient(150deg,rgba(38,17,5,.88) 0%,rgba(72,34,8,.67) 24%,transparent 55%,rgba(53,23,5,.52) 100%);transform:translate3d(0,var(--winter-parallax,0px),0)}
+.home-page .winter-spotlight::before{z-index:1}
+.home-page .winter-spotlight .halloween-spotlight__inner{z-index:2;max-width:1480px}
+.home-page .winter-spotlight .halloween-carousel{--carousel-visible:3;--carousel-gap:16px}
+.home-page .winter-spotlight .halloween-carousel .halloween-song-grid{gap:var(--carousel-gap)}
+.home-page .winter-spotlight .halloween-carousel .halloween-song-card{flex:0 0 calc((100% - (var(--carousel-visible) - 1)*var(--carousel-gap))/var(--carousel-visible));background:linear-gradient(180deg,rgba(255,235,180,.12),rgba(66,30,7,.37))}
+.home-page .winter-spotlight .halloween-song-info{padding:14px 14px 18px}
+.home-page .winter-spotlight .halloween-song-info h3{font-size:clamp(15px,1.3vw,18px);line-height:1.28}
+@media(min-width:1100px){.home-page .winter-spotlight .halloween-carousel{--carousel-visible:5}}
+@media(min-width:801px) and (max-width:1099px){.home-page .winter-spotlight .halloween-carousel{--carousel-visible:3}}
+@media(max-width:800px){.home-page .winter-spotlight .halloween-carousel{--carousel-visible:2;--carousel-gap:12px}}
+@media(max-width:520px){.home-page .winter-spotlight .halloween-carousel{--carousel-visible:1}}
+@media(prefers-reduced-motion:reduce){.home-page .winter-spotlight::after{transform:none}}
 </style>
 <link rel="preload" as="image" href="/assets/hero-december-2026-poster.webp" fetchpriority="high">
 </head>
@@ -262,7 +278,10 @@
 <script>
 (()=>{const layer=document.querySelector('.winter-snow');if(!layer||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const n=matchMedia('(max-width:640px)').matches?26:48;for(let i=0;i<n;i++){const flake=document.createElement('i');flake.className='winter-flake';const d=9+Math.random()*17;flake.style.cssText='--x:'+Math.random()*100+'%;--size:'+(2+Math.random()*5)+'px;--duration:'+d+'s;--delay:'+(-Math.random()*d)+'s;--drift:'+((Math.random()-.5)*100)+'px;--opacity:'+(0.45+Math.random()*.5);layer.append(flake)}})();
 </script>
-<script src="/halloween-carousel.js?v=20261017-1" defer></script>
+<script src="/halloween-carousel.js?v=20261212-2" defer></script>
+<script id="winter-spotlight-parallax">
+(()=>{const section=document.querySelector('.winter-spotlight');if(!section)return;const reduced=matchMedia('(prefers-reduced-motion: reduce)');let pending=false;const paint=()=>{pending=false;if(reduced.matches){section.style.removeProperty('--winter-parallax');return}const r=section.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;const offset=Math.max(-90,Math.min(90,(innerHeight/2-r.top-r.height/2)*.18));section.style.setProperty('--winter-parallax',offset.toFixed(1)+'px')};const update=()=>{if(!pending){pending=true;requestAnimationFrame(paint)}};window.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);reduced.addEventListener?.('change',update);update()})();
+</script>
 <script id="optimized-seasonal-cover-loader">
 (async function(){
   const video=document.querySelector('.hero-cover-video');
