@@ -166,6 +166,14 @@ html:has(body.home-page){scroll-padding-top:var(--home-header-offset,125px)}
 @media(max-width:980px){html:has(body.home-page){scroll-padding-top:var(--home-header-offset,92px)}}
 @media(max-width:620px){.home-page .popular-card:nth-child(n+4){display:block}}
 </style>
+<style id="about-family-portrait">
+.home-page #rolunk .about-inner{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start;gap:clamp(28px,5vw,80px)}
+.home-page #rolunk .about-family{min-width:0;display:flex;flex-direction:column;align-items:flex-start;align-self:stretch}
+.home-page #rolunk .about-family h2{text-wrap:balance;hyphens:none;overflow-wrap:normal;word-break:normal}
+.home-page #rolunk .about-family__portrait{display:block;width:min(100%,440px);height:auto;aspect-ratio:1000/732;object-fit:contain;align-self:center;margin:auto auto 0;padding-top:22px;filter:drop-shadow(0 10px 12px rgba(0,0,0,.14));box-sizing:content-box}
+@media(max-width:850px){.home-page #rolunk .about-inner{grid-template-columns:minmax(0,1fr);gap:24px}.home-page #rolunk .about-family__portrait{width:min(85%,360px);margin:18px auto 0;padding:0}}
+@media(max-width:420px){.home-page #rolunk .about-family h2{font-size:clamp(28px,8vw,38px)}.home-page #rolunk .about-family__portrait{width:min(92%,310px)}}
+</style>
 </head>
 <body class="home-page"><a class="skip" href="#dalok">Ugrás a dalokhoz</a>
 <div class="winter-snow" aria-hidden="true"></div>
@@ -260,7 +268,7 @@ html:has(body.home-page){scroll-padding-top:var(--home-header-offset,125px)}
 </section>
 <section class="about" id="rolunk">
 <div class="wrap about-inner">
-<div><p class="eyebrow">A MAZSOLA KLUB MÖGÖTT</p><h2>Sziasztok, Zsófi és Balázs vagyunk!</h2></div>
+<div class="about-family"><p class="eyebrow">A MAZSOLA KLUB MÖGÖTT</p><h2>Sziasztok, Zsófi és Balázs vagyunk!</h2><img class="about-family__portrait" src="/assets/mazsola-klub-family-christmas.webp" width="1000" height="732" loading="lazy" decoding="async" alt="Zsófi, Balázs és Alex karácsonyi meseillusztrációja"></div>
 <div class="about-copy">
 <p><strong>A Mazsola Klubot ketten készítjük, szülőként és alkotóként.</strong></p>
 <p>Zsófi főként a meséken és a dalszövegeken dolgozik, Balázs grafikusként a videókat tervezi és készíti. A saját dalaink mellett olyan magyar népdalokat és mondókákat is feldolgozunk, amelyeket sokan még a saját gyerekkorunkból ismerünk.</p>
