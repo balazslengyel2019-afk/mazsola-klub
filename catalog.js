@@ -4,7 +4,7 @@ const chips=[...document.querySelectorAll('.filter-chip')];
 let songs=[],filtered=[],limit=12,activeFilter='all';
 const normalize=s=>s.toLocaleLowerCase('hu').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const cleanTitle=s=>s.replace(/\s+/g,' ').trim();
-const christmasIds=new Set(["6GKHfWzkHmo","9cezf3lo3CA","e8GWKgByhDU","xKZPJa-ozfY","bneKxrVVjNw","Wa4vfIpHbyo","nhhTTaJsfZE","nbKYgYnKO_I","SQKeZQ0s-Ec","u6R_KukOpL0","ce7_1pDsSb8","x9Wg3gcfigM","FQnVXQMNisc","wKckGhxzS-c","Aghfb1uSIZQ","0r2Qvp2x-go","U9NoZFRpBdo"]);
+const christmasIds=new Set(["6GKHfWzkHmo","9cezf3lo3CA","e8GWKgByhDU","xKZPJa-ozfY","bneKxrVVjNw","Wa4vfIpHbyo","nhhTTaJsfZE","nbKYgYnKO_I","SQKeZQ0s-Ec","ce7_1pDsSb8","x9Wg3gcfigM","Aghfb1uSIZQ","0r2Qvp2x-go"]);
 const categories={
   karacsony:[],
   jarmuvek:['jarmu','vonat','mozdony','busz','auto','traktor','tuzolto','rendor','markolo','kotro','daru','uthenger','teherauto','terepjaro','mento','repulo','hajo','tengeralattjaro','motor','kukas','utcasepro','munkagep','kamion','taxi','villamos','metro','bicikli','kerekpar'],
@@ -19,12 +19,12 @@ const popularPicks=[
   {
     "id": "dwIQueh3Vk8",
     "title": "Száz liba egy sorba",
-    "note": "Számolós gyerekdal"
+    "note": "Mozgásos gyerekdal"
   },
   {
     "id": "xdjoM7fLRZ0",
-    "title": "Rendőrautó, rendőrautó",
-    "note": "Járműves gyerekdal"
+    "title": "Rendőrautó, rendőrautó, szirénázik!",
+    "note": "Rendőrös gyerekdal"
   },
   {
     "id": "bKU0Gl9JMyQ",
@@ -32,18 +32,18 @@ const popularPicks=[
     "note": "Halloweeni gyerekdal"
   },
   {
+    "id": "8TN_mN7QkFQ",
+    "title": "Télapó itt van",
+    "note": "Mikulásdal"
+  },
+  {
+    "id": "9cezf3lo3CA",
+    "title": "Kis karácsony, nagy karácsony",
+    "note": "Karácsonyi gyerekdal"
+  },
+  {
     "id": "bneKxrVVjNw",
     "title": "Ó, szép fenyő",
-    "note": "Karácsonyi ének"
-  },
-  {
-    "id": "RfTxTsWQm8Y",
-    "title": "Indul a busz",
-    "note": "Buszos gyerekdal"
-  },
-  {
-    "id": "Wa4vfIpHbyo",
-    "title": "Betlehem",
     "note": "Karácsonyi ének"
   }
 ];
@@ -87,7 +87,7 @@ if(initialQuery)search.value=initialQuery;
 updateChipState();
 more.addEventListener('click',()=>{limit+=12;render()});document.querySelector('#close-player').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>mount.replaceChildren());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
 catalogEmpty.textContent='Nincs ilyen találat. Próbálj másik szót vagy témát!';
-fetch('songs.json?v=20261110-3').then(r=>{if(!r.ok)throw Error('catalog');return r.json()}).then(data=>{songs=data;const bannerCount=document.querySelector('#video-count-banner');if(bannerCount)bannerCount.textContent=songs.length;const trustCount=document.querySelector('#trust-video-count');if(trustCount)trustCount.textContent=songs.length;renderPopular();applyFilters(false);settleInitialAnchor()}).catch(()=>{count.textContent='';catalogError.innerHTML='A dalok listája most nem tölthető be. <a href="https://www.youtube.com/@mazsola-klub/videos" target="_blank" rel="noopener">Nézzétek meg a csatornán ↗</a>';catalogError.hidden=false;search.disabled=true;for(const chip of chips)chip.disabled=true;settleInitialAnchor()});
+fetch('songs.json?v=20261227-1').then(r=>{if(!r.ok)throw Error('catalog');return r.json()}).then(data=>{songs=data;const bannerCount=document.querySelector('#video-count-banner');if(bannerCount)bannerCount.textContent=songs.length;const trustCount=document.querySelector('#trust-video-count');if(trustCount)trustCount.textContent=songs.length;renderPopular();applyFilters(false);settleInitialAnchor()}).catch(()=>{count.textContent='';catalogError.innerHTML='A dalok listája most nem tölthető be. <a href="https://www.youtube.com/@mazsola-klub/videos" target="_blank" rel="noopener">Nézzétek meg a csatornán ↗</a>';catalogError.hidden=false;search.disabled=true;for(const chip of chips)chip.disabled=true;settleInitialAnchor()});
 
 (function insertVideoBanner(){
   if(!document.querySelector('link[href*="video-banner.css"]')){
@@ -102,7 +102,7 @@ fetch('songs.json?v=20261110-3').then(r=>{if(!r.ok)throw Error('catalog');return
     ||window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ||(navigator.connection&&navigator.connection.saveData);
   const bannerPoster=mobileOrReduced?'assets/hero-christmas-2026-poster.webp':'assets/cover.png';
-  section.innerHTML='<video muted loop playsinline preload="none" poster="'+bannerPoster+'" aria-hidden="true"><source src="/assets/video%201.mp4" type="video/mp4"></video><div class="video-banner__content"><p class="video-banner__eyebrow">MAZSOLA KLUB</p><h2><strong id="video-count-banner">277</strong> videó egy helyen.</h2><p class="video-banner__lead">Járművek, állatok, népdalok, évszakok és zenés kalandok a Mazsola Klubban.</p></div>';
+  section.innerHTML='<video muted loop playsinline preload="none" poster="'+bannerPoster+'" aria-hidden="true"><source src="/assets/video%201.mp4" type="video/mp4"></video><div class="video-banner__content"><p class="video-banner__eyebrow">MAZSOLA KLUB</p><h2><strong id="video-count-banner">196</strong> videó egy helyen.</h2><p class="video-banner__lead">Járművek, állatok, népdalok, évszakok és zenés kalandok a Mazsola Klubban.</p></div>';
   about.before(section);
   const video=section.querySelector('video');
   if(mobileOrReduced){video.pause();return;}
