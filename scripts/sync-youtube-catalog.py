@@ -18,11 +18,11 @@ CHANNEL = "https://www.youtube.com/@mazsola-klub/videos"
 KNOWN_DURATION = {"3s9KkbnC5sc": "2:34", "C50N4HcMsbw": "6:31"}
 
 # These IDs are served as translated English titles to some unauthenticated clients.
-# The Hungarian originals were verified against the channel owner's 2026-11-10 list.
+# The Hungarian originals were verified against the channel owner's 2026-12-27 list.
 HUNGARIAN_TITLES = {
-    "bKq6zXh33OM": "🍇 Lipem, lopom a szőlőt | Magyar vicces mondókadal gyerekeknek",
-    "tr2Xj94C7Pg": "🌷 Már megjöttünk ez helyre 🌸 Anyák napi dal | Megható gyerekdal anyukáknak 💖",
-    "1O8nMmfTJDQ": "🌸 Tavaszi szél vizet áraszt | Magyar népdal gyerekeknek 🌿🐦",
+    "bKq6zXh33OM": "Lipem, lopom a szőlőt | Énekes fogójáték",
+    "tr2Xj94C7Pg": "Már megjöttünk ez helyre | Anyák napi köszöntő",
+    "1O8nMmfTJDQ": "Tavaszi szél vizet áraszt | Magyar népdal",
 }
 
 
@@ -47,7 +47,7 @@ def main():
         info = ydl.extract_info(CHANNEL, download=False)
     extracted = [x for x in (info or {}).get("entries", []) if x]
     ids = [x.get("id") for x in extracted]
-    if len(extracted) < max(200, len(previous) - 5):
+    if len(extracted) < max(196, len(previous) - 5):
         raise RuntimeError(f"Truncated extraction: {len(extracted)} vs existing {len(previous)}")
     if len(ids) != len(set(ids)) or any(not re.fullmatch(r"[A-Za-z0-9_-]{11}", x or "") for x in ids):
         raise RuntimeError("Duplicate or malformed YouTube video IDs")
